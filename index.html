@@ -16,18 +16,26 @@
     <link rel="apple-touch-icon" href="icon-192.png">
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; overflow: hidden; background-color: #000000; }
-        iframe { width: 100%; height: 100%; border: none; display: block; }
+        body {
+            margin: 0;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
     </style>
 </head>
 <body>
-    <iframe src="https://sites.google.com/view/barrasjc/full-page-embed" allow="fullscreen; geolocation; camera; microphone"></iframe>
+    <p>Cargando Barras JC...</p>
 
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js');
         }
+        window.location.replace("https://sites.google.com/view/barrasjc/full-page-embed");
     </script>
 </body>
 </html>
