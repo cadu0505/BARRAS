@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Barras JC - Code 39</title>
+    <meta name="description" content="Generador de Código de Barras Code 39 - Barras JC">
+
+    <!-- PWA (Android / Chrome) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f5f6fa">
+
+    <!-- iOS (Safari) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Barras JC">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <style>
+        :root {
+            --bg: #f3f4f8;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #1f2430;
+            --accent: #6366f1;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+        }
+        .wrap {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        #installBtn {
+            display: none;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .input-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0 12px;
+            background: #fff;
+        }
+        .input-box input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 12px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            text-transform: uppercase;
+        }
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+        .preview-area {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            min-height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: auto;
+        }
+        .preview-box {
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .btn {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #fff;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-dark {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .field-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 8px;
+            background: #fff;
+        }
+        .color-row input[type="color"] {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+        .color-row span {
+            font-size: 0.82rem;
+            font-family: monospace;
+            color: var(--text);
+        }
+        .checks {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 4px;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .check-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            margin-top: 14px;
+            padding-top: 12px;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #111827;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: all 0.25s ease;
+            z-index: 50;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        @media (max-width: 600px) {
+            .actions, .grid-3, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="title">Generador de Código de Barras Code 39</div>
+            <button id="installBtn">Instalar App</button>
+        </div>
+
+        <!-- Texto a codificar -->
+        <div class="card">
+            <div class="card-header">
+                <span>Texto a codificar</span>
+                <span id="charCount">6 caracteres</span>
+            </div>
+            <div class="input-box">
+                <input id="textInput" type="text" value="CODE39" maxlength="43" autocomplete="off" autocapitalize="characters">
+                <button class="clear-btn" id="clearBtn" title="Limpiar">×</button>
+            </div>
+        </div>
+
+        <!-- Vista previa -->
+        <div class="card">
+            <div class="card-header">
+                <span>Código de barras</span>
+                <span id="dimsLabel">0 × 0 px</span>
+            </div>
+            <div class="preview-area">
+                <div class="preview-box" id="previewBox">
+                    <svg id="barcodeSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="actions">
+            <button class="btn btn-dark" id="dlSvgBtn">Descargar SVG</button>
+            <button class="btn btn-accent" id="dlPngBtn">Descargar PNG</button>
+            <button class="btn" id="copyBtn">Copiar al portapapeles</button>
+        </div>
+
+        <!-- Parámetros -->
+        <div class="card">
+            <div class="card-header">
+                <span>Parámetros</span>
+                <button id="resetBtn" style="background:none;border:none;color:var(--accent);font-weight:600;cursor:pointer;">Restablecer</button>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <div class="field-label"><span>Barra estrecha</span><span id="barWidthVal">2 px</span></div>
+                    <input type="range" id="barWidth" min="1" max="5" value="2">
+                </div>
+                <div>
+                    <div class="field-label"><span>Altura de barras</span><span id="barHeightVal">90 px</span></div>
+                    <input type="range" id="barHeight" min="40" max="180" value="90">
+                </div>
+                <div>
+                    <div class="field-label"><span>Margen (Quiet zone)</span><span id="marginVal">20 px</span></div>
+                    <input type="range" id="margin" min="0" max="60" value="20">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div class="field-label"><span>Color de barras</span></div>
+                    <div class="color-row">
+                        <input type="color" id="barColor" value="#0f172a">
+                        <span id="barColorHex">#0F172A</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="field-label"><span>Color de fondo</span></div>
+                    <div class="color-row">
+                        <input type="color" id="bgColor" value="#ffffff">
+                        <span id="bgColorHex">#FFFFFF</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checks">
+                <label class="check-item">
+                    <span>Mostrar texto legible debajo</span>
+                    <input type="checkbox" id="showText" checked>
+                </label>
+                <label class="check-item">
+                    <div>
+                        <span>Mostrar asteriscos delimitadores (*)</span>
+                        <small>Caracteres de inicio/fin visibles en la etiqueta inferior</small>
+                    </div>
+                    <input type="checkbox" id="showAsterisks" checked>
+                </label>
+            </div>
+
+            <div class="meta">
+                <span>Estándar: ISO/IEC 16388 (Code 39)</span>
+                <span>Relación ancho/estrecho: 3:1</span>
+                <span>Máx. 43 caracteres</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Tabla Code 39 (n = estrecha, w = ancha)
+        const CODE39 = {
+            '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
+            '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
+            '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+            'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
+            'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
+            'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+            'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
+            'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
+            'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+            '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '$': 'nwnwnwnnn',
+            '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn', '*': 'nwnnwnwnn'
+        };
+
+        const els = {
+            textInput: document.getElementById('textInput'),
+            clearBtn: document.getElementById('clearBtn'),
+            charCount: document.getElementById('charCount'),
+            dimsLabel: document.getElementById('dimsLabel'),
+            svg: document.getElementById('barcodeSvg'),
+            previewBox: document.getElementById('previewBox'),
+            barWidth: document.getElementById('barWidth'),
+            barHeight: document.getElementById('barHeight'),
+            margin: document.getElementById('margin'),
+            barWidthVal: document.getElementById('barWidthVal'),
+            barHeightVal: document.getElementById('barHeightVal'),
+            marginVal: document.getElementById('marginVal'),
+            barColor: document.getElementById('barColor'),
+            bgColor: document.getElementById('bgColor'),
+            barColorHex: document.getElementById('barColorHex'),
+            bgColorHex: document.getElementById('bgColorHex'),
+            showText: document.getElementById('showText'),
+            showAsterisks: document.getElementById('showAsterisks'),
+            resetBtn: document.getElementById('resetBtn'),
+            dlSvgBtn: document.getElementById('dlSvgBtn'),
+            dlPngBtn: document.getElementById('dlPngBtn'),
+            copyBtn: document.getElementById('copyBtn'),
+            toast: document.getElementById('toast')
+        };
+
+        function showToast(msg) {
+            els.toast.textContent = msg;
+            els.toast.classList.add('show');
+            setTimeout(() => els.toast.classList.remove('show'), 2200);
+        }
+
+        function sanitizeCode39(str) {
+            return str.toUpperCase().split('').filter(ch => CODE39[ch] && ch !== '*').join('');
+        }
+
+        function renderBarcode() {
+            const raw = sanitizeCode39(els.textInput.value);
+            els.charCount.textContent = `${raw.length} ${raw.length === 1 ? 'carácter' : 'caracteres'}`;
+
+            const narrow = Number(els.barWidth.value);
+            const wide = narrow * 3;
+            const height = Number(els.barHeight.value);
+            const margin = Number(els.margin.value);
+            const barColor = els.barColor.value;
+            const bgColor = els.bgColor.value;
+            const showText = els.showText.checked;
+            const showAsterisks = els.showAsterisks.checked;
+
+            els.barWidthVal.textContent = `${narrow} px`;
+            els.barHeightVal.textContent = `${height} px`;
+            els.marginVal.textContent = `${margin} px`;
+            els.barColorHex.textContent = barColor.toUpperCase();
+            els.bgColorHex.textContent = bgColor.toUpperCase();
+
+            const sequence = '*' + (raw || 'CODE39') + '*';
+            const interGap = narrow;
+
+            let barsWidth = 0;
+            for (let i = 0; i < sequence.length; i++) {
+                const pat = CODE39[sequence[i]];
+                for (let j = 0; j < pat.length; j++) {
+                    barsWidth += (pat[j] === 'w' ? wide : narrow);
+                }
+                if (i < sequence.length - 1) barsWidth += interGap;
+            }
+
+            const textHeight = showText ? 28 : 0;
+            const totalW = barsWidth + margin * 2;
+            const totalH = height + margin * 2 + textHeight;
+
+            els.svg.setAttribute('width', totalW);
+            els.svg.setAttribute('height', totalH);
+            els.svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+            els.previewBox.style.background = bgColor;
+            els.dimsLabel.textContent = `${totalW} × ${totalH} px`;
+
+            let inner = `<rect x="0" y="0" width="${totalW}" height="${totalH}" fill="${bgColor}"/>`;
+            let x = margin;
+
+            for (let i = 0; i < sequence.length; i++) {
+                const pat = CODE39[sequence[i]];
+                for (let j = 0; j < pat.length; j++) {
+                    const w = pat[j] === 'w' ? wide : narrow;
+                    const isBar = (j % 2 === 0);
+                    if (isBar) {
+                        inner += `<rect x="${x}" y="${margin}" width="${w}" height="${height}" fill="${barColor}"/>`;
+                    }
+                    x += w;
+                }
+                if (i < sequence.length - 1) x += interGap;
+            }
+
+            if (showText) {
+                const label = showAsterisks ? sequence : (raw || 'CODE39');
+                inner += `<text x="${totalW / 2}" y="${margin + height + 20}" text-anchor="middle" font-family="monospace, sans-serif" font-size="15" font-weight="600" fill="${barColor}">${label}</text>`;
+            }
+
+            els.svg.innerHTML = inner;
+        }
+
+        function getSvgBlob() {
+            const serializer = new XMLSerializer();
+            const source = serializer.serializeToString(els.svg);
+            return new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        }
+
+        function renderPngCanvas(callback) {
+            const blob = getSvgBlob();
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+                callback(canvas);
+            };
+            img.src = url;
+        }
+
+        els.dlSvgBtn.addEventListener('click', () => {
+            const blob = getSvgBlob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `code39-${sanitizeCode39(els.textInput.value) || 'barrasjc'}.svg`;
+            a.click();
+            showToast('SVG descargado');
+        });
+
+        els.dlPngBtn.addEventListener('click', () => {
+            renderPngCanvas((canvas) => {
+                canvas.toBlob((blob) => {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = `code39-${sanitizeCode39(els.textInput.value) || 'barrasjc'}.png`;
+                    a.click();
+                    showToast('PNG descargado');
+                }, 'image/png');
+            });
+        });
+
+        els.copyBtn.addEventListener('click', () => {
+            if (navigator.clipboard && window.ClipboardItem) {
+                renderPngCanvas((canvas) => {
+                    canvas.toBlob(async (blob) => {
+                        try {
+                            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                            showToast('Copiado al portapapeles');
+                        } catch {
+                            showToast('Usa Descargar PNG en este navegador');
+                        }
+                    }, 'image/png');
+                });
+            } else {
+                showToast('Usa Descargar PNG en este navegador');
+            }
+        });
+
+        els.clearBtn.addEventListener('click', () => {
+            els.textInput.value = '';
+            renderBarcode();
+        });
+
+        els.resetBtn.addEventListener('click', () => {
+            els.textInput.value = 'CODE39';
+            els.barWidth.value = 2;
+            els.barHeight.value = 90;
+            els.margin.value = 20;
+            els.barColor.value = '#0f172a';
+            els.bgColor.value = '#ffffff';
+            els.showText.checked = true;
+            els.showAsterisks.checked = true;
+            renderBarcode();
+            showToast('Parámetros restablecidos');
+        });
+
+        [els.textInput, els.barWidth, els.barHeight, els.margin, els.barColor, els.bgColor, els.showText, els.showAsterisks]
+            .forEach(el => el.addEventListener('input', renderBarcode));
+
+        renderBarcode();
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+        }
+
+        // Botón Instalar App (Android / Chrome)
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'inline-block';
+        });
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBtn.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
